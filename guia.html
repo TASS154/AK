@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Guia passo-a-passo para integrar APIs de pagamento bancário (Pix, cartão) — Mercado Pago, Stripe, Asaas, PagBank e Banco Inter." />
+  <title>O que fazer — Integrando APIs bancárias · AK Reis Prime</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/guia.css" />
+</head>
+<body>
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./index.html" aria-label="AK Reis Prime — início">
+        <span class="brand-mark" aria-hidden="true">AK</span>
+        <span>AK Reis Prime</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="./index.html">Checkout</a>
+        <a href="./guia.html" aria-current="page">O que fazer</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <main id="main">
+    <section class="guide-hero container">
+      <span class="badge gold" style="margin-bottom:var(--sp-3)">Guia técnico</span>
+      <h1>O que fazer para integrar APIs bancárias</h1>
+      <p>
+        Passo a passo prático para conectar este checkout a um gateway real
+        (Pix + cartão), publicar com segurança e operar em produção sem dor de cabeça.
+      </p>
+    </section>
+
+    <section class="container">
+      <div class="guide-layout">
+        <!-- Sticky TOC -->
+        <aside class="toc" aria-label="Sumário">
+          <h4>Sumário</h4>
+          <ol>
+            <li><a href="#passo-1">Escolher o provedor</a></li>
+            <li><a href="#passo-2">Criar conta e chaves</a></li>
+            <li><a href="#passo-3">Cadastrar chave Pix</a></li>
+            <li><a href="#passo-4">Subir o backend</a></li>
+            <li><a href="#passo-5">Variáveis de ambiente</a></li>
+            <li><a href="#passo-6">Endpoint de Pix</a></li>
+            <li><a href="#passo-7">Endpoint de cartão</a></li>
+            <li><a href="#passo-8">Webhooks</a></li>
+            <li><a href="#passo-9">Testar no sandbox</a></li>
+            <li><a href="#passo-10">Segurança & LGPD</a></li>
+            <li><a href="#passo-11">Deploy em produção</a></li>
+            <li><a href="#checklist">Checklist final</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ol>
+        </aside>
+
+        <!-- Steps -->
+        <div>
+
+          <!-- PASSO 1 -->
+          <article id="passo-1" class="step card">
+            <header>
+              <div class="num">1</div>
+              <h2>Escolher o provedor (gateway) de pagamento</h2>
+            </header>
+            <p>O provedor é quem se conecta às bandeiras de cartão e ao SPI do Banco Central (Pix). Avalie por:</p>
+            <ul>
+              <li><strong>Taxas</strong> de Pix, cartão à vista e parcelado.</li>
+              <li><strong>Prazo de repasse (D+x)</strong> e antecipação.</li>
+              <li><strong>Qualidade da API</strong> e SDKs oficiais (Node, PHP, Python).</li>
+              <li><strong>Sandbox</strong> robusto com simulação de webhooks.</li>
+              <li><strong>Reputação</strong> em chargebacks e suporte.</li>
+            </ul>
+            <div class="providers">
+              <div class="provider">
+                <h4>Mercado Pago <span class="badge gold">popular</span></h4>
+                <p>Pix, cartão e boleto. SDKs maduros, sandbox fácil.</p>
+                <div class="links">
+                  <a href="https://www.mercadopago.com.br/developers" target="_blank" rel="noopener">Docs</a>
+                  <a href="https://www.mercadopago.com.br/developers/pt/reference" target="_blank" rel="noopener">API</a>
+                </div>
+              </div>
+              <div class="provider">
+                <h4>Stripe</h4>
+                <p>Forte em cartão internacional; Pix via parceiros no Brasil.</p>
+                <div class="links">
+                  <a href="https://stripe.com/docs" target="_blank" rel="noopener">Docs</a>
+                </div>
+              </div>
+              <div class="provider">
+                <h4>Asaas</h4>
+                <p>Pix nativo, split de pagamentos, foco em PMEs.</p>
+                <div class="links">
+                  <a href="https://docs.asaas.com/" target="_blank" rel="noopener">Docs</a>
+                </div>
+              </div>
+              <div class="provider">
+                <h4>PagBank (PagSeguro)</h4>
+                <p>Conta digital + cartão e Pix com bandeira própria.</p>
+                <div class="links">
+                  <a href="https://dev.pagbank.uol.com.br/" target="_blank" rel="noopener">Docs</a>
+                </div>
+              </div>
+              <div class="provider">
+                <h4>Banco Inter</h4>
+                <p>Pix direto pela API do banco; ideal para conciliação.</p>
+                <div class="links">
+                  <a href="https://developers.inter.co/" target="_blank" rel="noopener">Docs</a>
+                </div>
+              </div>
+              <div class="provider">
+                <h4>Efí (antiga Gerencianet)</h4>
+                <p>Pix com PSP próprio, certificado mTLS.</p>
+                <div class="links">
+                  <a href="https://dev.efipay.com.br/" target="_blank" rel="noopener">Docs</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- PASSO 2 -->
+          <article id="passo-2" class="step card">
+            <header>
+              <div class="num">2</div>
+              <h2>Criar conta e gerar credenciais (sandbox + produção)</h2>
+            </header>
+            <ol>
+              <li>Cadastre-se no painel do provedor.</li>
+              <li>Conclua o KYC (documentos da empresa/CPF, comprovante bancário).</li>
+              <li>Em <em>Developers</em>, gere as chaves <strong>de teste</strong> (sandbox) e <strong>de produção</strong>:
+                <ul>
+                  <li><code class="inline">PUBLIC_KEY</code> — usada no navegador para tokenização.</li>
+                  <li><code class="inline">ACCESS_TOKEN / SECRET_KEY</code> — somente no servidor.</li>
+                </ul>
+              </li>
+              <li>Configure <strong>IPs autorizados</strong> (quando suportado) e ative <strong>2FA</strong> no painel.</li>
+            </ol>
+            <div class="alert danger" style="margin-top:var(--sp-3)">
+              <span>Nunca exponha a chave secreta no front-end nem no Git. Use variáveis de ambiente.</span>
+            </div>
+          </article>
+
+          <!-- PASSO 3 -->
+          <article id="passo-3" class="step card">
+            <header>
+              <div class="num">3</div>
+              <h2>Cadastrar a chave Pix de recebimento</h2>
+            </header>
+            <ol>
+              <li>No painel do provedor, vincule a <strong>chave Pix</strong> da sua conta jurídica (CNPJ, e-mail ou aleatória).</li>
+              <li>Para Pix institucional (PSP), gere também o <strong>certificado mTLS</strong> (.crt + .key) e baixe-o.</li>
+              <li>Defina o <strong>nome do recebedor</strong> e <strong>cidade</strong> — eles aparecem no app do pagador.</li>
+            </ol>
+          </article>
+
+          <!-- PASSO 4 -->
+          <article id="passo-4" class="step card">
+            <header>
+              <div class="num">4</div>
+              <h2>Subir o backend (Node.js de exemplo)</h2>
+            </header>
+            <p>O front-end deste projeto chama <code class="inline">POST /api/pix</code>, <code class="inline">GET /api/status/:id</code> e <code class="inline">POST /api/cartao</code>. Suba um servidor que exponha essas rotas:</p>
+
+<pre class="code"><code>// server.js — esqueleto Node + Express
+import express from 'express';
+import cors from 'cors';
+import 'dotenv/config';
+
+const app = express();
+app.use(express.json());
+app.use(cors({ origin: process.env.FRONTEND_ORIGIN }));
+
+app.post('/api/pix', async (req, res, next) => {
+  try {
+    const { nome, email, valor } = req.body;
+    const charge = await gateway.createPix({ amount: valor, payer: { nome, email } });
+    res.json({
+      id: charge.id,
+      status: charge.status,
+      qr_code: charge.qr_code_base64,   // imagem (data: URL ou base64)
+      qr_code_text: charge.qr_code,     // "copia e cola"
+      expires_in: charge.expires_in,
+    });
+  } catch (err) { next(err); }
+});
+
+app.get('/api/status/:id', async (req, res, next) => {
+  try {
+    const charge = await gateway.getCharge(req.params.id);
+    res.json({ id: charge.id, status: charge.status });
+  } catch (err) { next(err); }
+});
+
+app.post('/api/cartao', async (req, res, next) => {
+  try {
+    const { card_token, nome, email, valor } = req.body;
+    const payment = await gateway.chargeCard({ token: card_token, amount: valor, payer: { nome, email } });
+    res.json({ id: payment.id, status: payment.status });
+  } catch (err) { next(err); }
+});
+
+app.use((err, _req, res, _next) =&gt; {
+  console.error(err);
+  res.status(err.status || 500).json({ message: err.publicMessage || 'Erro interno' });
+});
+
+app.listen(3000);
+</code></pre>
+          </article>
+
+          <!-- PASSO 5 -->
+          <article id="passo-5" class="step card">
+            <header>
+              <div class="num">5</div>
+              <h2>Configurar variáveis de ambiente</h2>
+            </header>
+            <p>Crie um arquivo <code class="inline">.env</code> no backend (e adicione-o ao <code class="inline">.gitignore</code>):</p>
+<pre class="code"><code># Geral
+NODE_ENV=production
+FRONTEND_ORIGIN=https://seu-dominio.com.br
+
+# Gateway (exemplo Mercado Pago)
+MP_PUBLIC_KEY=APP_USR-xxxx
+MP_ACCESS_TOKEN=APP_USR-xxxxxxxxxxxx
+MP_WEBHOOK_SECRET=um_segredo_longo_e_aleatorio
+
+# Pix direto (exemplo Banco Inter / Efí)
+PIX_CLIENT_ID=...
+PIX_CLIENT_SECRET=...
+PIX_CERT_PATH=/secrets/cert.pem
+PIX_KEY_PATH=/secrets/key.pem
+PIX_KEY=chave-pix-recebedora@empresa.com.br
+</code></pre>
+            <table class="env-table" aria-label="Variáveis de ambiente">
+              <thead>
+                <tr><th>Variável</th><th>Onde usar</th><th>Origem</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="inline">*_PUBLIC_KEY</code></td><td>Front-end (tokenização)</td><td>Painel do gateway</td></tr>
+                <tr><td><code class="inline">*_ACCESS_TOKEN</code></td><td>Apenas servidor</td><td>Painel do gateway</td></tr>
+                <tr><td><code class="inline">*_WEBHOOK_SECRET</code></td><td>Verificar assinatura</td><td>Você gera / painel</td></tr>
+                <tr><td><code class="inline">PIX_CERT_PATH</code></td><td>mTLS Pix direto</td><td>Banco emissor</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <!-- PASSO 6 -->
+          <article id="passo-6" class="step card">
+            <header>
+              <div class="num">6</div>
+              <h2>Implementar o endpoint de Pix (cobrança imediata)</h2>
+            </header>
+            <ol>
+              <li>Receba <code class="inline">nome</code>, <code class="inline">email</code> e <code class="inline">valor</code> do cliente.</li>
+              <li>Valide tudo no servidor (jamais confie no valor enviado pelo browser).</li>
+              <li>Chame o gateway para criar uma <strong>cobrança imediata</strong> (BR Code).</li>
+              <li>Retorne <code class="inline">id</code>, <code class="inline">qr_code</code> (imagem), <code class="inline">qr_code_text</code> (copia-e-cola) e <code class="inline">expires_in</code>.</li>
+              <li>Persista a cobrança no seu banco de dados com status <code class="inline">PENDING</code>.</li>
+            </ol>
+            <div class="alert info">
+              O front-end deste projeto já está pronto para esse contrato — veja
+              <code class="inline">js/api.js</code> e <code class="inline">js/checkout.js</code>.
+            </div>
+          </article>
+
+          <!-- PASSO 7 -->
+          <article id="passo-7" class="step card">
+            <header>
+              <div class="num">7</div>
+              <h2>Implementar pagamento com cartão (tokenização)</h2>
+            </header>
+            <ol>
+              <li>Carregue o <strong>SDK oficial</strong> do gateway no browser (ex.: <code class="inline">mercadopago.js</code> / <code class="inline">stripe.js</code>).</li>
+              <li>Use o SDK para <strong>tokenizar</strong> os dados do cartão (PAN, validade, CVC) — eles nunca tocam seu servidor.</li>
+              <li>Envie ao seu backend apenas o <code class="inline">card_token</code> + dados do comprador + valor.</li>
+              <li>No backend, crie o <em>payment</em> usando o token e o seu <code class="inline">ACCESS_TOKEN</code>.</li>
+              <li>Ative <strong>3-D Secure 2</strong> sempre que o gateway oferecer — reduz chargebacks.</li>
+            </ol>
+            <div class="alert danger">
+              Nunca envie número/CVC/validade puros para seu servidor: você fica fora do escopo PCI-DSS apenas se trabalhar exclusivamente com tokens.
+            </div>
+          </article>
+
+          <!-- PASSO 8 -->
+          <article id="passo-8" class="step card">
+            <header>
+              <div class="num">8</div>
+              <h2>Receber webhooks (a forma confiável de saber se foi pago)</h2>
+            </header>
+            <ol>
+              <li>Crie a rota <code class="inline">POST /api/webhooks/&lt;gateway&gt;</code>.</li>
+              <li><strong>Verifique a assinatura</strong> do payload com o seu <code class="inline">WEBHOOK_SECRET</code>.</li>
+              <li>Trate o evento de forma <strong>idempotente</strong> — o gateway pode reentregar a mesma notificação.</li>
+              <li>Atualize o status da cobrança no banco e dispare a confirmação por e-mail.</li>
+              <li>Responda <code class="inline">200 OK</code> rapidamente. Processamento pesado: faça em <em>fila</em>.</li>
+            </ol>
+<pre class="code"><code>// Exemplo: webhook Mercado Pago
+import crypto from 'crypto';
+
+app.post('/api/webhooks/mp', express.raw({ type: '*/*' }), (req, res) =&gt; {
+  const sig = req.header('x-signature');
+  const expected = crypto
+    .createHmac('sha256', process.env.MP_WEBHOOK_SECRET)
+    .update(req.body)
+    .digest('hex');
+
+  if (!sig || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+    return res.status(401).end();
+  }
+
+  const event = JSON.parse(req.body.toString('utf8'));
+  // Idempotência: ignore se o event.id já foi processado
+  enqueue('process-payment', event);
+  res.status(200).end();
+});
+</code></pre>
+            <p>O front-end também faz <em>polling</em> de <code class="inline">/api/status/:id</code> como fallback de UX — mas a fonte da verdade é sempre o webhook.</p>
+          </article>
+
+          <!-- PASSO 9 -->
+          <article id="passo-9" class="step card">
+            <header>
+              <div class="num">9</div>
+              <h2>Testar no sandbox antes de ir ao ar</h2>
+            </header>
+            <ol>
+              <li>Use as <strong>chaves de teste</strong>.</li>
+              <li>Simule pagamento Pix pelo painel do gateway (botão "marcar como pago").</li>
+              <li>Use os <strong>cartões de teste</strong> da documentação para aprovados, recusados e 3-DS.</li>
+              <li>Use <code class="inline">ngrok</code>/<code class="inline">cloudflared</code> para expor seu webhook local e validar o fluxo ponta-a-ponta.</li>
+              <li>Cubra com testes automatizados pelo menos: criar cobrança, status, webhook, idempotência.</li>
+            </ol>
+<pre class="code"><code># Expor o backend local para o webhook do gateway
+ngrok http 3000
+# Cole a URL HTTPS no painel do gateway como endpoint de webhook
+</code></pre>
+          </article>
+
+          <!-- PASSO 10 -->
+          <article id="passo-10" class="step card">
+            <header>
+              <div class="num">10</div>
+              <h2>Segurança, LGPD e boas práticas</h2>
+            </header>
+            <ul>
+              <li>HTTPS obrigatório (HSTS habilitado).</li>
+              <li>CORS restrito apenas ao seu domínio.</li>
+              <li><em>Rate limiting</em> nas rotas <code class="inline">/api/pix</code> e <code class="inline">/api/cartao</code>.</li>
+              <li>Logs <strong>sem</strong> PAN/CVC/CPF em texto plano.</li>
+              <li>Política de retenção de dados e ponto de contato do DPO.</li>
+              <li>Backups e <em>monitoring</em> (Sentry, Datadog, OpenTelemetry).</li>
+              <li>Reconciliação diária: compare suas cobranças com o extrato do banco/gateway.</li>
+              <li>Plano de <em>chargebacks</em> e estornos.</li>
+            </ul>
+          </article>
+
+          <!-- PASSO 11 -->
+          <article id="passo-11" class="step card">
+            <header>
+              <div class="num">11</div>
+              <h2>Deploy em produção</h2>
+            </header>
+            <ol>
+              <li>Hospede o front (estático) em CDN: Cloudflare Pages, Vercel, Netlify ou S3+CloudFront.</li>
+              <li>Hospede o backend em PaaS confiável: Railway, Render, Fly.io, AWS Elastic Beanstalk.</li>
+              <li>Configure as variáveis de ambiente <strong>somente</strong> no painel da plataforma.</li>
+              <li>Atualize <code class="inline">js/config.js</code> para apontar <code class="inline">API_URL</code> ao seu domínio (ex.: <code class="inline">https://api.seu-dominio.com</code>).</li>
+              <li>Compre o domínio, configure DNS, certificado TLS e abra para o público em fluxo gradual (canary).</li>
+            </ol>
+          </article>
+
+          <!-- CHECKLIST -->
+          <article id="checklist" class="step card">
+            <header>
+              <div class="num">✓</div>
+              <h2>Checklist final (clique para marcar)</h2>
+            </header>
+            <p class="text-muted">Marque cada item à medida que concluir — fica salvo no seu navegador.</p>
+
+            <ul class="checklist" role="list">
+              <li><input id="c1"  type="checkbox" /><span>Provedor escolhido e conta KYC aprovada</span></li>
+              <li><input id="c2"  type="checkbox" /><span>Chaves de sandbox e produção geradas</span></li>
+              <li><input id="c3"  type="checkbox" /><span>Chave Pix cadastrada no painel</span></li>
+              <li><input id="c4"  type="checkbox" /><span>Backend com rotas /pix, /status/:id e /cartao</span></li>
+              <li><input id="c5"  type="checkbox" /><span>.env configurado e fora do Git</span></li>
+              <li><input id="c6"  type="checkbox" /><span>Tokenização de cartão via SDK no browser</span></li>
+              <li><input id="c7"  type="checkbox" /><span>Webhook recebendo + verificação de assinatura</span></li>
+              <li><input id="c8"  type="checkbox" /><span>Processamento idempotente em fila</span></li>
+              <li><input id="c9"  type="checkbox" /><span>Sandbox testado ponta-a-ponta</span></li>
+              <li><input id="c10" type="checkbox" /><span>HTTPS, CORS, rate-limit e logs sem PII sensível</span></li>
+              <li><input id="c11" type="checkbox" /><span>Deploy em produção + DNS + TLS</span></li>
+              <li><input id="c12" type="checkbox" /><span>Plano de reconciliação e chargebacks ativo</span></li>
+            </ul>
+
+            <button id="checklist-reset" type="button" class="btn btn-secondary" style="margin-top:var(--sp-4)">
+              <span class="btn-label">Limpar checklist</span>
+            </button>
+          </article>
+
+          <!-- FAQ -->
+          <article id="faq" class="step card faq">
+            <header>
+              <div class="num">?</div>
+              <h2>Perguntas frequentes</h2>
+            </header>
+
+            <details>
+              <summary>Preciso de CNPJ para integrar Pix?</summary>
+              <p>Para volumes pequenos, a maioria dos gateways aceita CPF. Para Pix institucional via PSP/banco direto, normalmente é exigido CNPJ ativo.</p>
+            </details>
+
+            <details>
+              <summary>Posso usar o checkout sem backend?</summary>
+              <p>Não em produção. O segredo do gateway precisa ficar no servidor. Para demonstração, este projeto inclui um modo <em>mock</em> automático em <code class="inline">js/api.js</code> quando o backend não está disponível.</p>
+            </details>
+
+            <details>
+              <summary>Como reduzir chargebacks?</summary>
+              <p>Use 3-D Secure 2, antifraude do gateway, exija e-mail válido, capture IP e fingerprint, valide AVS quando disponível e revise pedidos com score alto manualmente.</p>
+            </details>
+
+            <details>
+              <summary>O front-end pode confiar no status retornado pelo polling?</summary>
+              <p>Para a UX, sim. Mas a fonte da verdade do pagamento é o <strong>webhook</strong> processado no backend, com verificação de assinatura e gravação em banco.</p>
+            </details>
+
+            <details>
+              <summary>Onde altero o produto e preço?</summary>
+              <p>Em <code class="inline">js/config.js</code>, no objeto <code class="inline">PRODUCT</code>. O front-end re-renderiza automaticamente.</p>
+            </details>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> AK Reis Prime · Conteúdo educacional, sem aconselhamento financeiro.</p>
+    </div>
+  </footer>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script type="module" src="js/guia.js" defer></script>
+</body>
+</html>

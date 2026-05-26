@@ -1,0 +1,23 @@
+# Env (manter por segurança caso volte um backend)
+.env
+.env.local
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build / cache
+dist/
+build/
+.cache/
+.vercel/
+node_modules/
+
+# Pasta de referência (não deve ir pro deploy)
+EXEMPLO/

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>Produto · AK Reis Prime</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/catalogo.css" />
+</head>
+<body data-page="catalogo">
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" data-include="header"></header>
+
+  <main id="main" class="container">
+    <nav aria-label="breadcrumb" style="padding-top:var(--sp-5); color:var(--text-3); font-size:.9rem">
+      <a href="./index.html">Início</a> / <a href="./catalogo.html">Catálogo</a> / <span id="crumb">...</span>
+    </nav>
+
+    <div id="product-root" aria-live="polite"></div>
+
+    <section style="padding:var(--sp-6) 0">
+      <h2>Você também pode gostar</h2>
+      <div id="related-grid" class="product-grid" style="margin-top:var(--sp-4)"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-include="footer"></footer>
+
+  <script type="module" src="js/partials.js"></script>
+  <script type="module" src="js/product.js"></script>
+</body>
+</html>

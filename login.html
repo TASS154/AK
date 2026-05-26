@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>Entrar · AK Reis Prime</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body data-page="login">
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" data-include="header"></header>
+
+  <main id="main" class="container auth-wrap">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <h1 id="auth-title">Acesse sua conta</h1>
+      <p class="sub">Gerencie seus pedidos e acompanhe seu SAC.</p>
+
+      <div id="auth-banner" class="auth-banner" hidden></div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Login ou cadastro">
+        <button id="tab-login" role="tab" aria-selected="true">Entrar</button>
+        <button id="tab-signup" role="tab" aria-selected="false">Criar conta</button>
+      </div>
+
+      <!-- Login -->
+      <div id="panel-login" class="auth-panel is-active" role="tabpanel" aria-labelledby="tab-login">
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" class="input" type="email" autocomplete="email" required aria-describedby="login-email-err" />
+            <small class="field-error" id="login-email-err" aria-live="polite"></small>
+          </div>
+          <div class="field">
+            <label for="login-password">Senha</label>
+            <input id="login-password" class="input" type="password" autocomplete="current-password" required aria-describedby="login-password-err" />
+            <small class="field-error" id="login-password-err" aria-live="polite"></small>
+          </div>
+          <button class="btn btn-block" id="login-btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Entrar</span>
+          </button>
+          <p class="auth-meta">
+            Esqueceu a senha? <a href="./sac.html">Fale com o SAC</a>
+          </p>
+        </form>
+      </div>
+
+      <!-- Sign up -->
+      <div id="panel-signup" class="auth-panel" role="tabpanel" aria-labelledby="tab-signup">
+        <form id="signup-form" novalidate>
+          <div class="field">
+            <label for="signup-name">Nome</label>
+            <input id="signup-name" class="input" type="text" autocomplete="name" required aria-describedby="signup-name-err" />
+            <small class="field-error" id="signup-name-err" aria-live="polite"></small>
+          </div>
+          <div class="field">
+            <label for="signup-email">E-mail</label>
+            <input id="signup-email" class="input" type="email" autocomplete="email" required aria-describedby="signup-email-err" />
+            <small class="field-error" id="signup-email-err" aria-live="polite"></small>
+          </div>
+          <div class="field">
+            <label for="signup-password">Senha (mínimo 6 caracteres)</label>
+            <input id="signup-password" class="input" type="password" autocomplete="new-password" required minlength="6" aria-describedby="signup-password-err" />
+            <small class="field-error" id="signup-password-err" aria-live="polite"></small>
+          </div>
+          <button class="btn btn-block" id="signup-btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Criar conta</span>
+          </button>
+          <p class="auth-meta">
+            Ao continuar, você concorda com nossos
+            <a href="./sobre.html">Termos</a> e <a href="./sobre.html">Política de Privacidade</a>.
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-include="footer"></footer>
+
+  <script type="module" src="js/partials.js"></script>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
