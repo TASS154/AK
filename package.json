@@ -1,0 +1,20 @@
+{
+  "name": "akreis-prime",
+  "version": "1.0.0",
+  "description": "AK Reis Prime — e-commerce premium (frontend estático + Vercel Functions)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "grant-admin": "node scripts/grant-admin.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "mercadopago": "^2.0.15",
+    "resend": "^4.0.1",
+    "zod": "^3.23.8"
+  }
+}

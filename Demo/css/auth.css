@@ -1,0 +1,76 @@
+/*!
+ * Copyright (c) 2026 Thiago Alexandre Santos Silva
+ * Todos os direitos reservados. Ver COPYRIGHT.txt na raiz do projeto.
+ * É proibida a reprodução, modificação ou redistribuição deste código.
+ */
+:root { --AUTHOR: "Thiago Alexandre Santos Silva"; }
+
+/* =========================================================
+   Auth (login / cadastro)
+   ========================================================= */
+
+.auth-wrap {
+  min-height: calc(100vh - var(--header-h) - 200px);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6) 0;
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--sp-6);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+.auth-card h1 { text-align: center; margin-bottom: var(--sp-2); }
+.auth-card .sub { text-align: center; color: var(--text-3); margin-bottom: var(--sp-5); }
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  margin-bottom: var(--sp-5);
+}
+.auth-tabs button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  padding: 8px 12px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-tabs button[aria-selected="true"] {
+  background: var(--brand-gold);
+  color: #111;
+}
+
+.auth-panel { display: none; }
+.auth-panel.is-active { display: block; }
+
+.auth-meta {
+  margin-top: var(--sp-4);
+  font-size: 0.85rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.auth-banner {
+  margin-bottom: var(--sp-4);
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--bg-3);
+  color: var(--text-2);
+}
+.auth-banner.real   { border-color: rgba(16,185,129,0.4); color: #b7f0d4; background: var(--success-bg); }
+.auth-banner.mock   { border-color: rgba(245,158,11,0.4); color: #fcd34d; background: var(--warning-bg); }

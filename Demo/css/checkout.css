@@ -1,0 +1,233 @@
+/*!
+ * Copyright (c) 2026 Thiago Alexandre Santos Silva
+ * Todos os direitos reservados. Ver COPYRIGHT.txt na raiz do projeto.
+ * É proibida a reprodução, modificação ou redistribuição deste código.
+ */
+:root { --AUTHOR: "Thiago Alexandre Santos Silva"; }
+
+/* =========================================================
+   Checkout page specific styles
+   ========================================================= */
+
+.hero {
+  text-align: center;
+  padding: var(--sp-7) 0 var(--sp-5);
+}
+.hero h1 { color: var(--brand-gold); }
+.hero p  { color: var(--text-2); max-width: 60ch; margin: var(--sp-3) auto 0; }
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: var(--sp-5);
+}
+
+@media (max-width: 860px) {
+  .checkout-grid { grid-template-columns: 1fr; }
+}
+
+/* Cart items list */
+.cart-line {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: var(--sp-3);
+  align-items: center;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px dashed var(--border);
+}
+.cart-line:last-of-type { border-bottom: 1px solid var(--border-strong); }
+.cart-line .thumb {
+  width: 56px; height: 56px;
+  border-radius: var(--r-sm);
+  background: #0a0a0a;
+  overflow: hidden;
+}
+.cart-line .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cart-line .info { min-width: 0; }
+.cart-line .name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-1);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cart-line .qty-line {
+  font-size: 0.82rem;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 2px;
+}
+.cart-line .qty-line button {
+  appearance: none;
+  background: var(--bg-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+.cart-line .qty-line button:hover { background: var(--bg-2); border-color: var(--brand-gold-dark); }
+.cart-line .qty-line span { min-width: 18px; text-align: center; color: var(--text-1); font-weight: 600; }
+.cart-line .price { font-weight: 700; color: var(--brand-gold); }
+.cart-line .remove {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  cursor: pointer;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  padding: 0;
+  margin-top: 4px;
+}
+.cart-line .remove:hover { color: var(--danger); }
+
+/* Order summary */
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px dashed var(--border);
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-row .label { color: var(--text-2); }
+.summary-row .value { font-weight: 600; }
+
+.total {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-strong);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.15rem;
+}
+.total .price { color: var(--brand-gold); font-weight: 800; font-size: 1.4rem; }
+
+/* Payment method tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+  background: var(--bg-1);
+  padding: 4px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  margin: var(--sp-4) 0 var(--sp-3);
+}
+.tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  padding: 10px 14px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.tab[aria-selected="true"] {
+  background: var(--brand-gold);
+  color: #111;
+}
+
+/* Pix area */
+.pix-area {
+  display: none;
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  text-align: center;
+}
+.pix-area.is-active { display: block; }
+
+.qr-wrap {
+  display: grid;
+  place-items: center;
+  margin: var(--sp-3) 0;
+}
+.qr-wrap img {
+  width: 220px;
+  height: 220px;
+  background: #fff;
+  padding: 10px;
+  border-radius: var(--r-md);
+}
+
+.pix-code {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: stretch;
+  margin-top: var(--sp-3);
+}
+.pix-code input {
+  flex: 1;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.countdown {
+  margin-top: var(--sp-3);
+  color: var(--text-3);
+  font-size: 0.9rem;
+}
+.countdown strong { color: var(--brand-gold); }
+
+/* Status panel */
+.status-panel {
+  display: none;
+  margin-top: var(--sp-4);
+}
+.status-panel.is-active { display: block; }
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.status-line .pulse {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--info);
+  box-shadow: 0 0 0 0 rgba(59,130,246,0.6);
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0   rgba(59,130,246,0.5); }
+  70%  { box-shadow: 0 0 0 10px rgba(59,130,246,0); }
+  100% { box-shadow: 0 0 0 0   rgba(59,130,246,0); }
+}
+
+/* Cartão fields */
+.card-fields {
+  display: none;
+  margin-top: var(--sp-4);
+}
+.card-fields.is-active { display: block; }
+.card-fields .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+/* Trust strip */
+.trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  justify-content: center;
+  margin-top: var(--sp-5);
+}
+.trust-strip .badge { font-size: 0.78rem; }

@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Contatos ----------
+    // A escrita acontece apenas via Vercel Function /api/submitContact
+    // (com reCAPTCHA + Admin SDK). Browser NÃO escreve direto.
+    match /contacts/{doc} {
+      allow read:   if request.auth != null && request.auth.token.admin == true;
+      allow create, update, delete: if false;
+    }
+
+    // ---------- SAC / Tickets ----------
+    // Mesma lógica do /contacts. Consulta de protocolo é feita via
+    // /api/getTicket (que valida e-mail do solicitante).
+    match /tickets/{doc} {
+      allow read:   if request.auth != null
+                    && (request.auth.token.admin == true
+                        || resource.data.email == request.auth.token.email);
+      allow create, update, delete: if false;
+    }
+
+    // ---------- Pedidos ----------
+    // O usuário só vê os PRÓPRIOS pedidos. Admin vê todos.
+    // Mutações são feitas pelas Functions (createPix/chargeCard/webhook/admin).
+    match /orders/{orderId} {
+      allow read: if request.auth != null
+                  && (resource.data.uid == request.auth.uid
+                      || request.auth.token.admin == true);
+      allow create, update, delete: if false;
+    }
+
+    // ---------- Usuários ----------
+    // Cada usuário pode ler/escrever apenas o próprio documento (perfil).
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---------- Defaults ----------
+    // Tudo que não estiver explicitamente coberto é negado.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

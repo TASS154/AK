@@ -19,6 +19,80 @@ function stars(v) {
   return '★'.repeat(r) + '☆'.repeat(5 - r);
 }
 
+/**
+ * Injeta SEO no <head>:
+ *   - JSON-LD `Product` (schema.org)
+ *   - Open Graph + Twitter Card
+ *   - <link rel="canonical">
+ *   - <meta name="description">
+ */
+function injectSeo(p) {
+  const head = document.head;
+  const desc = (p.shortDescription || p.description || '').replace(/\s+/g, ' ').slice(0, 200);
+  const url  = location.origin + '/produto.html?id=' + encodeURIComponent(p.id);
+
+  const upsert = (sel, create) => {
+    let el = head.querySelector(sel);
+    if (!el) { el = create(); head.appendChild(el); }
+    return el;
+  };
+
+  const meta = (name, attr = 'name') => upsert(
+    `meta[${attr}="${name}"]`,
+    () => { const m = document.createElement('meta'); m.setAttribute(attr, name); return m; },
+  );
+
+  meta('description').content = desc;
+  meta('og:title',       'property').content = p.name;
+  meta('og:description', 'property').content = desc;
+  meta('og:image',       'property').content = p.image || '';
+  meta('og:url',         'property').content = url;
+  meta('og:type',        'property').content = 'product';
+  meta('twitter:card',   'name').content = 'summary_large_image';
+  meta('twitter:title',  'name').content = p.name;
+  meta('twitter:description','name').content = desc;
+  meta('twitter:image',  'name').content = p.image || '';
+
+  const canon = upsert('link[rel="canonical"]', () => {
+    const l = document.createElement('link'); l.setAttribute('rel','canonical'); return l;
+  });
+  canon.setAttribute('href', url);
+
+  // JSON-LD
+  const oldJsonLd = head.querySelector('script[type="application/ld+json"][data-product]');
+  if (oldJsonLd) oldJsonLd.remove();
+  const jsonLd = document.createElement('script');
+  jsonLd.type = 'application/ld+json';
+  jsonLd.dataset.product = '1';
+  jsonLd.textContent = JSON.stringify({
+    '@context': 'https://schema.org/',
+    '@type': 'Product',
+    name: p.name,
+    image: [p.image].filter(Boolean),
+    description: desc,
+    brand: { '@type': 'Brand', name: 'AK Reis Prime' },
+    sku: p.id,
+    category: p.categoryLabel || p.category,
+    aggregateRating: p.rating && p.reviews ? {
+      '@type': 'AggregateRating',
+      ratingValue: Number(p.rating).toFixed(1),
+      reviewCount: Number(p.reviews) || 0,
+    } : undefined,
+    offers: {
+      '@type': 'Offer',
+      url,
+      priceCurrency: 'BRL',
+      price: Number(p.price).toFixed(2),
+      availability: p.stock > 0
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@type': 'Organization', name: 'AK Reis Prime' },
+    },
+  });
+  head.appendChild(jsonLd);
+}
+
 function renderProduct(p) {
   const compare = p.compareAt
     ? `<span class="compare">${formatBRL(p.compareAt)}</span>` : '';
@@ -90,6 +164,7 @@ async function init() {
     document.title = `${p.name} · AK Reis Prime`;
     if (crumb) crumb.textContent = p.name;
 
+    injectSeo(p);
     root.innerHTML = renderProduct(p);
 
     const qty = $('#qty');

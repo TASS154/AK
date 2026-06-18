@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>Minha conta · AK Reis Prime</title>
+  <meta name="description" content="Gerencie sua conta, pedidos e dados pessoais." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body data-page="minha-conta">
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" data-include="header"></header>
+
+  <main id="main" class="container">
+    <section class="page-hero">
+      <h1>Minha conta</h1>
+      <p class="text-muted">Acompanhe seus pedidos, atualize seus dados e gerencie a segurança.</p>
+    </section>
+
+    <!-- Bloqueio para não logados -->
+    <div id="not-logged" class="alert info" hidden style="margin-top:var(--sp-4)">
+      <strong>Faça login para acessar sua conta.</strong>
+      <a class="link text-gold" href="./login.html?next=/minha-conta.html">Entrar →</a>
+    </div>
+
+    <div id="account-grid" class="account-grid" hidden>
+
+      <aside class="card" aria-labelledby="hdr-perfil">
+        <div class="card-title"><h2 id="hdr-perfil">Seu perfil</h2></div>
+        <p class="profile-line"><span class="text-muted">Nome:</span> <strong id="me-name">—</strong></p>
+        <p class="profile-line"><span class="text-muted">E-mail:</span> <strong id="me-email">—</strong></p>
+        <p class="profile-line">
+          <span class="text-muted">Verificação:</span>
+          <span id="me-verified" class="badge">desconhecida</span>
+        </p>
+        <div class="profile-actions">
+          <button class="btn btn-ghost btn-compact" id="resend-verification" type="button">Reenviar verificação</button>
+          <button class="btn btn-ghost btn-compact" id="logout-account"     type="button">Sair</button>
+        </div>
+        <hr class="hr-soft" />
+        <h3 style="margin-top:0">Alterar nome</h3>
+        <form id="name-form" novalidate>
+          <div class="field">
+            <label for="new-name">Nome completo</label>
+            <input id="new-name" class="input" type="text" autocomplete="name" required />
+          </div>
+          <button class="btn btn-compact" id="save-name" type="submit">Salvar</button>
+        </form>
+        <hr class="hr-soft" />
+        <h3 style="margin-top:0">Trocar senha</h3>
+        <form id="pw-form" novalidate>
+          <div class="field">
+            <label for="cur-pw">Senha atual</label>
+            <input id="cur-pw" class="input" type="password" autocomplete="current-password" required />
+          </div>
+          <div class="field">
+            <label for="new-pw">Nova senha (mín. 6)</label>
+            <input id="new-pw" class="input" type="password" autocomplete="new-password" required minlength="6" />
+          </div>
+          <button class="btn btn-compact" id="save-pw" type="submit">Alterar senha</button>
+        </form>
+        <hr class="hr-soft" />
+        <h3 style="margin-top:0; color: var(--danger)">Zona perigosa</h3>
+        <p class="text-muted" style="font-size:.85rem">
+          Excluir sua conta remove seus dados pessoais e anonimiza seus pedidos.
+          Esta ação é definitiva e não pode ser desfeita.
+        </p>
+        <button class="btn btn-danger btn-compact" id="delete-account" type="button">Excluir minha conta</button>
+      </aside>
+
+      <section class="card" aria-labelledby="hdr-pedidos">
+        <div class="card-title">
+          <h2 id="hdr-pedidos">Meus pedidos</h2>
+          <a href="./catalogo.html" class="link text-gold">Comprar mais →</a>
+        </div>
+        <div id="orders-list" aria-live="polite">
+          <div class="text-muted">Carregando…</div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer" data-include="footer"></footer>
+
+  <script type="module" src="js/partials.js"></script>
+  <script type="module" src="js/minha-conta.js"></script>
+</body>
+</html>

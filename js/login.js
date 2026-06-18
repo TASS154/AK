@@ -33,17 +33,13 @@ const refs = {
   signupEmailErr: $('#signup-email-err'),
   signupPasswordErr: $('#signup-password-err'),
   signupBtn: $('#signup-btn'),
+  forgotBtn: $('#forgot-pw-btn'),
 };
 
 function showBanner() {
   refs.banner.hidden = false;
-  if (auth.usingMock) {
-    refs.banner.classList.add('mock');
-    refs.banner.textContent = 'Modo teste: sem credenciais Firebase no .env. As contas são salvas localmente no seu navegador.';
-  } else {
-    refs.banner.classList.add('real');
-    refs.banner.textContent = 'Conectado ao Firebase Authentication.';
-  }
+  refs.banner.classList.add('real');
+  refs.banner.textContent = 'Conectado ao Firebase Authentication.';
 }
 
 function selectTab(which) {
@@ -131,4 +127,24 @@ async function handleSignup(e) {
   on(refs.tabSignup, 'click', () => selectTab('signup'));
   on(refs.loginForm,  'submit', handleLogin);
   on(refs.signupForm, 'submit', handleSignup);
+
+  if (refs.forgotBtn) on(refs.forgotBtn, 'click', handleForgotPassword);
 })();
+
+async function handleForgotPassword() {
+  const email = (refs.loginEmail.value || '').trim();
+  if (!isEmail(email)) {
+    setErr(refs.loginEmail, refs.loginEmailErr, 'Informe seu e-mail para receber o link.');
+    refs.loginEmail.focus();
+    return;
+  }
+  try {
+    setBusy(refs.forgotBtn, true);
+    await auth.resetPassword(email);
+    toast.success('Enviamos um link de redefinição para ' + email + '.');
+  } catch (err) {
+    toast.error(err.message || 'Não foi possível enviar o link.');
+  } finally {
+    setBusy(refs.forgotBtn, false);
+  }
+}

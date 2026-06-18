@@ -5,6 +5,7 @@
 import { $, on, isEmail, isNonEmpty } from './utils.js';
 import { api } from './api.js';
 import { toast } from './toast.js';
+import { getRecaptchaToken } from './recaptcha.js';
 
 const refs = {
   form:    $('#contact-form'),
@@ -32,15 +33,15 @@ on(refs.form, 'submit', async (e) => {
   refs.btn.setAttribute('aria-busy', 'true');
   refs.btn.disabled = true;
   try {
-    const res = await api.submitContact({
+    const recaptchaToken = await getRecaptchaToken('contact_form');
+    await api.submitContact({
       nome: refs.nome.value.trim(),
       email: refs.email.value.trim(),
       assunto: refs.assunto.value,
       mensagem: refs.msg.value.trim(),
+      recaptchaToken,
     });
-    toast.success(res._mock
-      ? 'Mensagem registrada localmente (modo demo).'
-      : 'Mensagem enviada! Responderemos em até 24h.');
+    toast.success('Mensagem enviada! Responderemos em até 24h.');
     refs.form.reset();
   } catch (err) {
     toast.error(err.message || 'Não foi possível enviar agora.');

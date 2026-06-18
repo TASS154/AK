@@ -11,6 +11,8 @@ import { $, $$, on, isEmail } from './utils.js';
 import { toast } from './toast.js';
 import { cart } from './cart.js';
 import { auth } from './auth.js';
+import './cookies.js';   // banner de consentimento (LGPD)
+import './analytics.js'; // GA4 com Consent Mode v2
 
 async function include(el) {
   const name = el.dataset.include;
@@ -59,17 +61,26 @@ function wireCartBadge() {
 }
 
 function wireAuthHeader() {
-  const link = $('#auth-link');
-  const logout = $('#logout-btn');
+  const link    = $('#auth-link');
+  const account = $('#account-link');
+  const admin   = $('#admin-link');
+  const logout  = $('#logout-btn');
   if (!link || !logout) return;
 
-  const render = (user) => {
+  const render = async (user) => {
     if (user) {
       link.hidden = true;
+      if (account) account.hidden = false;
       logout.hidden = false;
-      logout.textContent = `Sair (${user.displayName || user.email || 'conta'})`;
+      logout.textContent = `Sair (${(user.displayName || user.email || 'conta').split(' ')[0]})`;
+      if (admin) {
+        const claims = await auth.getClaims().catch(() => null);
+        admin.hidden = !(claims && claims.admin === true);
+      }
     } else {
       link.hidden = false;
+      if (account) account.hidden = true;
+      if (admin)   admin.hidden   = true;
       logout.hidden = true;
     }
   };

@@ -1,0 +1,47 @@
+================================================================================
+                  AK REIS PRIME — VERSÃO DE DEMONSTRAÇÃO
+================================================================================
+
+Esta pasta contém uma versão de DEMONSTRAÇÃO do projeto.
+
+O que funciona de verdade:
+  - Navegação completa entre todas as páginas (landing, catálogo, produto,
+    sobre, contato, SAC, login, checkout, guia).
+  - Visualização de produtos a partir do catálogo local.
+  - Carrinho de compras (persistido apenas no seu navegador).
+
+O que é APENAS SIMULAÇÃO (não há backend, banco de dados, gateway de
+pagamento ou processamento real):
+  - Cadastro e login de usuário          → salvos somente em localStorage.
+  - Envio de mensagem em "Contato"       → salvo somente em localStorage.
+  - Abertura/consulta de tickets do SAC  → salvos somente em localStorage.
+  - Checkout com Pix ou cartão de crédito → simulado, nenhum valor é cobrado.
+
+A cada ação simulada, um aviso aparece na tela:
+  "Funcionalidade simulada — versão completa apenas mediante licença."
+
+Todos os dados gerados pela demonstração ficam armazenados APENAS no
+navegador, em localStorage. Limpar o cache/dados do site apaga tudo.
+
+--------------------------------------------------------------------------------
+COMO ABRIR
+--------------------------------------------------------------------------------
+Como o projeto usa módulos ES, ele precisa ser servido por um servidor HTTP
+(não funciona abrindo o arquivo direto com duplo-clique).
+
+Opção rápida (precisa ter Python instalado):
+    python -m http.server 8000
+    Depois abra: http://localhost:8000
+
+--------------------------------------------------------------------------------
+LICENCIAMENTO E CONTATO
+--------------------------------------------------------------------------------
+Para obter a versão licenciada/funcional (com backend real, integrações
+de pagamento, autenticação segura, banco de dados e suporte), entre em
+contato com o autor.
+
+Autor: Thiago Alexandre Santos Silva
+© 2026 — Todos os direitos reservados.
+
+Leia o arquivo COPYRIGHT.txt para o aviso completo de direitos autorais.
+================================================================================

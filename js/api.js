@@ -1,28 +1,73 @@
 /**
- * Camada de "API" da aplicação (versão 100% client-side, sem backend próprio).
+ * Camada de "API" do frontend.
  *
  *   • Catálogo  → JSON estático (data/products.json) servido pelo próprio host
- *   • Contato   → Firestore (collection "contacts")
- *   • SAC       → Firestore (collection "tickets")
- *   • Pagamento → mock no browser (Pix simulado, cartão sempre aprovado)
+ *   • Contato   → POST /api/submitContact   (Vercel Function + reCAPTCHA)
+ *   • SAC       → POST /api/createTicket    (idem)
+ *               → GET  /api/getTicket?id=…
+ *   • Pix       → POST /api/createPix       (Mercado Pago)
+ *   • Cartão    → POST /api/chargeCard      (token MP.js)
+ *   • Status do pedido → leitura direta do Firestore (rules cuidam da segurança)
  *
- * Para Pix/cartão de verdade, será necessário um backend (ou Firebase
- * Cloud Functions) — veja o guia em guia.html.
+ * O ID token do Firebase Auth é incluído automaticamente como
+ * Authorization: Bearer <token> em chamadas autenticadas.
  */
 
 import { CONFIG } from './config.js';
 import { db } from './firebase.js';
+import { auth } from './auth.js';
 import {
-  collection, addDoc, doc, getDoc, setDoc, serverTimestamp,
+  doc, getDoc, onSnapshot,
+  collection, query, where, orderBy, getDocs, limit,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 export class ApiError extends Error {
-  constructor(message, { code = 'ERR', cause } = {}) {
+  constructor(message, { code = 'ERR', cause, status } = {}) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
+    this.status = status;
     if (cause) this.cause = cause;
   }
+}
+
+/* ------------------------------------------------------------------
+   fetch wrapper com timeout, Authorization e tratamento de erros
+   ------------------------------------------------------------------ */
+
+async function apiFetch(path, { method = 'GET', body, auth: useAuth = false, timeout = CONFIG.REQUEST.timeoutMs } = {}) {
+  const headers = { 'Accept': 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (useAuth) {
+    const token = await auth.getIdToken().catch(() => null);
+    if (!token) throw new ApiError('Faça login para continuar.', { code: 'NOT_AUTHED', status: 401 });
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeout);
+  let resp;
+  try {
+    resp = await fetch(path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    });
+  } catch (err) {
+    clearTimeout(t);
+    if (err?.name === 'AbortError') throw new ApiError('Tempo esgotado.', { code: 'TIMEOUT' });
+    throw new ApiError('Falha de rede.', { code: 'NETWORK', cause: err });
+  }
+  clearTimeout(t);
+  let data = null;
+  try { data = await resp.json(); } catch { /* sem body */ }
+  if (!resp.ok || data?.ok === false) {
+    throw new ApiError(data?.error || `Erro HTTP ${resp.status}`, {
+      code: data?.code || 'HTTP_ERR',
+      status: resp.status,
+    });
+  }
+  return data;
 }
 
 /* ------------------------------------------------------------------
@@ -34,6 +79,7 @@ function loadCatalog() {
   if (!_catalogPromise) {
     _catalogPromise = fetch(CONFIG.CATALOG_URL, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : []))
+      .then((data) => Array.isArray(data) ? data : (data?.items || []))
       .catch(() => []);
   }
   return _catalogPromise;
@@ -55,7 +101,6 @@ async function listProducts({ q, category, sort } = {}) {
   if (sort === 'new')        items = [...items].sort((a, b) =>
     Number((b.tags || []).includes('novo')) - Number((a.tags || []).includes('novo'))
   );
-
   return {
     count: items.length,
     items,
@@ -72,160 +117,98 @@ async function getProduct(idOrSlug) {
 }
 
 /* ------------------------------------------------------------------
-   Contato e SAC (Firestore)
+   Contato e SAC (Vercel Functions + reCAPTCHA)
    ------------------------------------------------------------------ */
 
-function ticketId() {
-  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let s = '';
-  for (let i = 0; i < 6; i++) s += alpha[Math.floor(Math.random() * alpha.length)];
-  return 'TKT-' + s;
-}
-
-/** Traduz erros do Firestore para mensagens úteis. */
-function fsError(err) {
-  const code = err?.code || '';
-  if (code === 'permission-denied') {
-    return new ApiError(
-      'Firestore: permissão negada. Verifique as Security Rules.',
-      { code, cause: err }
-    );
-  }
-  if (code === 'unavailable' || code === 'failed-precondition') {
-    return new ApiError(
-      'Firestore não inicializado. Habilite-o no Firebase Console.',
-      { code, cause: err }
-    );
-  }
-  return new ApiError(err?.message || 'Falha ao acessar Firestore.', { code, cause: err });
-}
-
 async function submitContact(payload) {
-  try {
-    const ref = await addDoc(collection(db, 'contacts'), {
-      nome:     String(payload.nome || '').trim(),
-      email:    String(payload.email || '').trim(),
-      assunto:  String(payload.assunto || '').trim(),
-      mensagem: String(payload.mensagem || '').trim(),
-      createdAt: serverTimestamp(),
-    });
-    return { ok: true, id: ref.id };
-  } catch (err) {
-    throw fsError(err);
-  }
+  return apiFetch('/api/submitContact', { method: 'POST', body: payload });
 }
 
 async function createTicket(payload) {
-  if (!payload?.email || !payload?.descricao) {
-    throw new ApiError('E-mail e descrição obrigatórios');
-  }
-  const id = ticketId();
-  const ticket = {
-    id,
-    status: 'ABERTO',
-    email: String(payload.email).trim(),
-    categoria: payload.categoria || 'outros',
-    pedido: payload.pedido || '',
-    descricao: String(payload.descricao).trim(),
-    respostas: [],
-    createdAt: serverTimestamp(),
-  };
-  try {
-    await setDoc(doc(db, 'tickets', id), ticket);
-    return { ok: true, ticket };
-  } catch (err) {
-    throw fsError(err);
-  }
+  return apiFetch('/api/createTicket', { method: 'POST', body: payload });
 }
 
 async function getTicket(id) {
-  try {
-    const snap = await getDoc(doc(db, 'tickets', String(id).toUpperCase()));
-    if (!snap.exists()) throw new ApiError('Chamado não encontrado', { code: 'NOT_FOUND' });
-    return snap.data();
-  } catch (err) {
-    if (err instanceof ApiError) throw err;
-    throw fsError(err);
-  }
+  const safe = encodeURIComponent(String(id || '').toUpperCase());
+  return apiFetch(`/api/getTicket?id=${safe}`, { method: 'GET' });
 }
 
 /* ------------------------------------------------------------------
-   Pagamento (mock no browser)
+   Pagamento (Mercado Pago via Vercel Functions)
    ------------------------------------------------------------------ */
 
-const _orders = new Map();
+async function createPix(payload) {
+  return apiFetch('/api/createPix', { method: 'POST', body: payload, auth: true, timeout: 30_000 });
+}
 
-function createPix({ nome = '', email = '', valor = 0 } = {}) {
-  const id = 'mock_' + Math.random().toString(36).slice(2, 10);
-  const safe = String(nome || 'CLIENTE').toUpperCase().slice(0, 13);
-  const payload =
-    `00020126${id}5204000053039865802BR59${String(safe.length).padStart(2, '0')}` +
-    `${safe}6009SAO PAULO62070503***6304ABCD`;
+async function chargeCard(payload) {
+  return apiFetch('/api/chargeCard', { method: 'POST', body: payload, auth: true, timeout: 30_000 });
+}
 
-  _orders.set(id, { id, status: 'PENDING', valor, createdAt: Date.now() });
-  setTimeout(() => {
-    const o = _orders.get(id);
-    if (o) o.status = 'PAID';
-  }, 12_000);
+/**
+ * Lê o pedido direto do Firestore. As Rules garantem que apenas o
+ * dono (uid === auth.uid) ou um admin podem ler.
+ */
+async function getStatus(orderId) {
+  if (!orderId) throw new ApiError('orderId obrigatório', { code: 'BAD_ID' });
+  await auth.ready;
+  const snap = await getDoc(doc(db, 'orders', String(orderId)));
+  if (!snap.exists()) throw new ApiError('Pedido não encontrado', { code: 'NOT_FOUND' });
+  return { id: snap.id, ...snap.data() };
+}
 
-  return Promise.resolve({
-    id,
-    status: 'PENDING',
-    valor,
-    qr_code: pixSvgDataUrl(payload),
-    qr_code_text: payload,
-    expires_in: CONFIG.PIX.expirationSeconds,
-    _mock: true,
-    _email: email,
+/**
+ * Listener em tempo real (preferido no checkout — sem polling).
+ *   const off = api.watchOrder(orderId, (order) => { ... });
+ *   // depois: off();
+ */
+function watchOrder(orderId, callback) {
+  if (!orderId) throw new ApiError('orderId obrigatório', { code: 'BAD_ID' });
+  return onSnapshot(doc(db, 'orders', String(orderId)), (snap) => {
+    if (snap.exists()) callback({ id: snap.id, ...snap.data() });
   });
 }
 
-function getStatus(id) {
-  const o = _orders.get(id);
-  return Promise.resolve({ id, status: o?.status || 'PENDING', _mock: true });
-}
-
-function chargeCard() {
-  return new Promise((r) =>
-    setTimeout(() => r({ id: 'mock_card_' + Date.now(), status: 'PAID', _mock: true }), 1500)
+/** Lista pedidos do usuário logado (para a página Minha conta). */
+async function listMyOrders({ max = 50 } = {}) {
+  await auth.ready;
+  const u = auth.getUser();
+  if (!u) throw new ApiError('Faça login.', { code: 'NOT_AUTHED', status: 401 });
+  const q = query(
+    collection(db, 'orders'),
+    where('uid', '==', u.uid),
+    orderBy('createdAt', 'desc'),
+    limit(Number(max) || 50),
   );
-}
-
-/** SVG pseudo-QR (só visual, não é um QR Code real). */
-function pixSvgDataUrl(text) {
-  const size = 200, cells = 25, cell = size / cells;
-  let seed = 0;
-  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) >>> 0;
-  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 0xffffffff; };
-  let rects = '';
-  for (let y = 0; y < cells; y++) {
-    for (let x = 0; x < cells; x++) {
-      if (rnd() > 0.55) rects += `<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="#000"/>`;
-    }
-  }
-  const corner = (cx, cy) =>
-    `<rect x="${cx}" y="${cy}" width="${cell*7}" height="${cell*7}" fill="#000"/>` +
-    `<rect x="${cx+cell}" y="${cy+cell}" width="${cell*5}" height="${cell*5}" fill="#fff"/>` +
-    `<rect x="${cx+cell*2}" y="${cy+cell*2}" width="${cell*3}" height="${cell*3}" fill="#000"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-    <rect width="${size}" height="${size}" fill="#fff"/>${rects}
-    ${corner(0,0)}${corner(size-cell*7,0)}${corner(0,size-cell*7)}
-  </svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 /* ------------------------------------------------------------------
-   Export pública (mesma interface da versão Express, pra não quebrar
-   o resto do front-end)
+   Config pública (carregada uma vez no boot)
+   ------------------------------------------------------------------ */
+
+let _publicConfig = null;
+let _publicConfigPromise = null;
+async function publicConfig() {
+  if (_publicConfig) return _publicConfig;
+  if (!_publicConfigPromise) {
+    _publicConfigPromise = apiFetch('/api/publicConfig', { method: 'GET' })
+      .then((d) => { _publicConfig = d; return d; })
+      .catch(() => ({}));   // fallback silencioso (modo offline / sem backend)
+  }
+  return _publicConfigPromise;
+}
+
+/* ------------------------------------------------------------------
+   Export pública
    ------------------------------------------------------------------ */
 
 export const api = {
-  listProducts,
-  getProduct,
-  submitContact,
-  createTicket,
-  getTicket,
-  createPix,
-  getStatus,
-  chargeCard,
+  listProducts, getProduct,
+  submitContact, createTicket, getTicket,
+  createPix, chargeCard,
+  getStatus, watchOrder,
+  listMyOrders,
+  publicConfig,
 };

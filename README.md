@@ -1,169 +1,171 @@
-# AK Reis Prime
+# AK Reis Prime — MVP Comercial
 
-Esboço de e-commerce premium — **100% client-side** (HTML/CSS/JS vanilla + Firebase). Sem backend próprio. Pronto pra deploy direto na Vercel ou Firebase Hosting.
+E-commerce premium em arquitetura híbrida: **frontend estático (Vercel) + Vercel Serverless Functions + Firebase (Auth/Firestore) + Mercado Pago + Resend**.
 
 ## Stack
 
-- **Front:** HTML5 + CSS (com design tokens) + JS ES Modules — sem build step
-- **Auth:** Firebase Authentication (Email/senha)
-- **Dados dinâmicos:** Firestore (contatos, tickets do SAC)
-- **Catálogo:** JSON estático (`data/products.json`)
-- **Pagamento:** mock no browser (Pix e cartão simulados — pra de verdade, precisa de backend, ver guia)
+| Camada | Tecnologia |
+|---|---|
+| Frontend | HTML5 + CSS (design tokens) + ES Modules — zero build step |
+| Auth | Firebase Authentication (Email/senha + verificação + reset) |
+| Banco | Firestore (orders, users, contacts, tickets) |
+| Backend | Vercel Functions (Node 20 ESM, em `api/`) |
+| Pagamento | Mercado Pago (Pix + cartão via MP.js) |
+| E-mail | Resend (transacional) |
+| Anti-spam | reCAPTCHA v3 server-side |
+| Analytics | GA4 com Consent Mode v2 |
 
 ## Estrutura
 
 ```
-teste/
-├── index.html              Landing
-├── catalogo.html           Catálogo (busca, filtros, ordenação)
-├── produto.html            Detalhe (?id=...)
-├── checkout.html           Carrinho + pagamento (mock)
-├── login.html              Login / cadastro (Firebase Auth)
-├── sobre.html              Sobre nós
-├── contato.html            Formulário de contato → Firestore
-├── sac.html                Abrir/consultar tickets → Firestore
-├── guia.html               Guia técnico de integração bancária
-├── vercel.json             Config do deploy
-├── .gitignore
+.
+├── index.html, catalogo.html, produto.html, checkout.html,
+│   login.html, minha-conta.html, admin.html,
+│   sobre.html, contato.html, sac.html, guia.html,
+│   privacidade.html, termos.html, 404.html
+├── sitemap.xml, robots.txt
+├── vercel.json                  Headers, cache, cleanUrls
+├── firestore.rules              Regras de segurança do Firestore
+├── package.json                 Dependências das Functions
+├── .env.example                 Modelo de variáveis de ambiente
 │
-├── data/
-│   └── products.json       Catálogo mock (12 itens, 5 categorias)
+├── data/products.json           Catálogo (12 itens)
+├── partials/                    header, footer (carregados dinamicamente)
+├── css/                         base, components, checkout, landing, etc.
 │
-├── partials/
-│   ├── header.html         Carregado dinamicamente em todas as páginas
-│   └── footer.html
+├── js/                          Frontend (ES Modules)
+│   ├── firebase.js, config.js, utils.js
+│   ├── auth.js, api.js          Camada de auth/API client-side
+│   ├── recaptcha.js, analytics.js, cookies.js
+│   ├── partials.js, toast.js, cart.js, product-card.js
+│   └── landing.js, catalog.js, product.js, checkout.js,
+│       login.js, contato.js, sac.js, minha-conta.js, admin.js
 │
-├── css/
-│   ├── base.css            Tokens, reset, header/footer responsivos
-│   ├── components.css      Botões, inputs, cards, toasts
-│   ├── checkout.css        Checkout + carrinho
-│   ├── catalogo.css        Catálogo + detalhe
-│   ├── landing.css         Landing
-│   ├── auth.css            Login
-│   ├── pages.css           Sobre / contato / SAC
-│   └── guia.css            Guia
+├── api/                         Vercel Functions
+│   ├── _lib/                    admin, auth, http, mp, mailer, orders, recaptcha
+│   │   └── _templates/          welcome, order-created, order-paid
+│   ├── createPix.js, chargeCard.js, webhook.js
+│   ├── submitContact.js, createTicket.js, getTicket.js
+│   ├── onSignup.js, deleteAccount.js, publicConfig.js
+│   └── admin/updateOrder.js
 │
-└── js/
-    ├── firebase.js         Init do Firebase (config hardcoded)
-    ├── config.js           Configuração da app
-    ├── utils.js            Helpers (validação, máscaras, BRL)
-    ├── api.js              Catálogo (JSON) + Firestore + mock de pagamento
-    ├── auth.js             Firebase Auth (login/cadastro)
-    ├── toast.js            Notificações
-    ├── partials.js         Loader de header/footer
-    ├── cart.js             Carrinho persistente (localStorage)
-    ├── product-card.js     Card reutilizável
-    ├── landing.js, catalog.js, product.js, checkout.js,
-    └── login.js, contato.js, sac.js, guia.js
+└── scripts/grant-admin.js       Setar claim admin em um usuário
 ```
 
-## Como rodar localmente
+## Setup do zero (passo a passo)
 
-Por usar ES Modules, precisa servir via HTTP (não abrir `file://`):
+### 1) Firebase
+
+1. Crie um projeto em <https://console.firebase.google.com>.
+2. **Authentication** → habilite "E-mail/senha".
+3. **Firestore Database** → criar banco em modo de produção.
+4. Em **Authentication → Settings → Authorized domains**, adicione seu domínio Vercel.
+5. Em **⚙️ Configurações do projeto**:
+   - Aba **Apps web**: pegue a config (apiKey, authDomain, etc.) e cole em `js/firebase.js`.
+   - Aba **Contas de serviço**: clique em "Gerar nova chave privada" — vai baixar um JSON.
+6. Cole as regras do arquivo `firestore.rules` em **Firestore → Regras**.
+
+### 2) Variáveis de ambiente
+
+Copie `.env.example` para `.env.local` e preencha. **Nunca commite o `.env.local`.**
+
+| Variável | Onde pegar |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | JSON da conta de serviço (em base64 ou texto) |
+| `MP_ACCESS_TOKEN` | <https://www.mercadopago.com.br/developers/panel> → "Credentials" |
+| `MP_PUBLIC_KEY` | Mesma página, "Public Key" |
+| `MP_WEBHOOK_SECRET` | Você define + cadastra no painel do MP em "Webhooks" |
+| `RESEND_API_KEY` | <https://resend.com/api-keys> |
+| `MAIL_FROM` | Ex.: `"AK Reis Prime <contato@seu-dominio.com>"` (verifique o domínio no Resend) |
+| `RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET` | <https://www.google.com/recaptcha/admin> (v3) |
+| `SITE_URL` | URL pública (ex.: `https://akreis-prime.vercel.app`) |
+| `GA4_MEASUREMENT_ID` | (opcional) GA4 Measurement ID |
+
+No Vercel, configure as MESMAS variáveis em **Project Settings → Environment Variables** para Production e Preview.
+
+### 3) Instalar dependências (para rodar as Functions)
 
 ```powershell
-cd C:\Users\Informatica\Downloads\teste
-python -m http.server 5500
+npm install
 ```
 
-Abra `http://localhost:5500/`.
-
-> Não precisa de Node, npm, Flask, nada — só um servidor estático.
-> Os dados dinâmicos (auth, contato, SAC) vão direto pra Firebase.
-
-## Configurar o Firebase
-
-O projeto já vem com a config Firebase apontando para `ak-reis-prime`. Pra usar **outro projeto**:
-
-1. Edite `js/firebase.js` e cole sua config (Console → Configurações do projeto → Apps web).
-2. No Firebase Console, habilite **Authentication → Email/senha**.
-3. Em **Firestore Database** → criar banco → modo **produção** (ou teste pra começar).
-4. Em **Authentication → Settings → Authorized domains**, adicione seu domínio de produção (`seu-projeto.vercel.app`).
-5. Configure **Security Rules** do Firestore (próxima seção).
-
-### Security Rules sugeridas (Firestore)
-
-No Console → Firestore Database → Regras, cole algo assim pra começar:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // Qualquer um pode criar contato/ticket; só admins leem em massa.
-    match /contacts/{id} {
-      allow create: if request.resource.data.email is string
-                    && request.resource.data.mensagem is string;
-      allow read, update, delete: if false; // ler só pelo console
-    }
-
-    match /tickets/{ticketId} {
-      allow create: if request.resource.data.email is string
-                    && request.resource.data.descricao is string;
-      // Consulta pública por ID (necessário pro "consultar chamado" da página SAC)
-      allow get: if true;
-      allow list, update, delete: if false;
-    }
-  }
-}
-```
-
-> Isso é um ponto de partida. Pra produção real você vai querer exigir Auth, validar campos com mais rigor e separar leitura admin.
-
-## Deploy na Vercel
-
-### Caminho 1 — Via Git (recomendado)
-
-1. `git init && git add . && git commit -m "init"` no repo
-2. Suba no GitHub (público ou privado)
-3. Em [vercel.com](https://vercel.com) → **New Project** → importe o repo
-4. **Framework Preset:** Other (deteta automaticamente como estático)
-5. **Root Directory:** `.` (raiz)
-6. **Build Command:** deixe vazio
-7. **Output Directory:** deixe vazio
-8. Deploy
-
-A Vercel detecta o `vercel.json` e aplica os headers de cache e segurança.
-
-### Caminho 2 — Via CLI
+### 4) Rodar localmente (com as Functions)
 
 ```powershell
 npm i -g vercel
-vercel              # primeira vez: confirma diretório e cria projeto
-vercel --prod       # deploys posteriores
+vercel link    # da primeira vez
+vercel dev
 ```
 
-### Depois do deploy
+Abre em <http://localhost:3000>. Tanto o site estático quanto `/api/*` ficam funcionando juntos.
 
-1. Anote a URL final (ex.: `https://akreis.vercel.app`)
-2. Adicione esse domínio em **Firebase Console → Authentication → Settings → Authorized domains**
+> Quer rodar SEM as Functions (só o frontend)? `python -m http.server 5500` no diretório raiz funciona para tudo que não depende do backend (catálogo, navegação, carrinho).
 
-Pronto — site no ar, sem servidor próprio rodando em lugar nenhum.
+### 5) Configurar webhook do Mercado Pago
 
-## O que NÃO faz sem backend
+1. No painel do MP → **Suas integrações → Webhooks**.
+2. URL: `https://SEU-DOMINIO/api/webhook`
+3. Eventos: marque "Pagamentos" → "Atualização".
+4. Em **Configurar assinatura secreta**, cole o mesmo valor da env `MP_WEBHOOK_SECRET`.
 
-| Funcionalidade | Status |
-|---|---|
-| Catálogo | ✅ JSON estático |
-| Buscar/filtrar/ordenar | ✅ Tudo no client |
-| Login/cadastro | ✅ Firebase Auth |
-| Carrinho | ✅ localStorage |
-| Contato (formulário) | ✅ Firestore |
-| SAC (abrir/consultar ticket) | ✅ Firestore |
-| Pagamento Pix/cartão | ⚠️ Mock — gateway real exige backend (ver `guia.html`) |
-| Webhook de confirmação | ⚠️ Idem |
+### 6) Promover um admin
 
-Pra ligar pagamento de verdade, três opções:
-1. **Cloud Functions for Firebase** (mesma conta, deploy via CLI)
-2. Backend Node em **Render/Railway/Fly.io** (free tier)
-3. **Vercel Serverless Functions** (mesma conta da Vercel)
+```powershell
+node --env-file=.env.local scripts/grant-admin.js seu@email.com
+```
+
+O usuário precisa fazer logout/login depois (o script revoga os tokens automaticamente).
+
+Depois disso, acesse `https://SEU-DOMINIO/admin` para gerenciar pedidos.
+
+## Deploy
+
+```powershell
+vercel --prod
+```
+
+Pós-deploy, confirme:
+- Domínio em **Firebase Console → Auth → Authorized domains**.
+- Webhook do MP apontando para `https://DOMINIO/api/webhook`.
+- Domínio do remetente verificado no Resend (SPF/DKIM).
+
+## Fluxo de pedido (visão geral)
+
+```
+[Cliente] preenche checkout (login obrigatório)
+   │
+   ├── Pix:    POST /api/createPix    → MP cria QR + order PENDING_PAYMENT
+   │            └── Webhook MP → /api/webhook → order PAID + e-mail
+   │
+   └── Cartão: tokeniza com MP.js no browser
+                POST /api/chargeCard   → MP cobra → order PAID/REJECTED
+                └── (se PAID) e-mail enviado imediatamente
+
+[Admin] /admin → lista pedidos → muda status (SHIPPED/DELIVERED/CANCELED)
+                POST /api/admin/updateOrder
+```
+
+## O que NÃO está no MVP (por enquanto)
+
+- NFe (emissor externo só quando volume justificar)
+- Frete dinâmico via API dos Correios / Melhor Envio (tabela fixa por região)
+- Reviews / wishlist / cupons
+- App mobile / PWA
+- Multi-gateway de pagamento
 
 ## Boas práticas aplicadas
 
-- HTML semântico + acessibilidade (`aria-*`, foco visível, `aria-live`)
-- CSS com tokens, mobile-first, `prefers-reduced-motion`
-- JS em ES Modules sem dependências locais — Firebase via CDN
-- Sem `onclick=""` inline, sem `eval`, sem `innerHTML` em dados de usuário
-- Erros do Firebase traduzidos (`auth/configuration-not-found` etc.)
-- Carrinho persistente reagindo a eventos custom
-- `vercel.json` aplicando cache otimizado e headers de segurança
+- ESM, sem dependências locais no frontend (Firebase via CDN)
+- HTML semântico + acessibilidade (`aria-*`, focus rings, `aria-live`)
+- CSS com design tokens, mobile-first, `prefers-reduced-motion`
+- Validação server-side com Zod + Firebase Admin SDK
+- Webhook idempotente (responde 200 mesmo em duplicatas)
+- Consent Mode v2 (GA4 só ativa após "Aceitar cookies")
+- reCAPTCHA v3 em forms públicos
+- LGPD: política, termos, exclusão de conta (anonimização de pedidos)
+- Headers de segurança no `vercel.json` (CSP-ready)
+
+## Licenciamento
+
+Todo o conteúdo deste repositório é protegido por direitos autorais.
+**Autor:** Thiago Alexandre Santos Silva — © 2026.

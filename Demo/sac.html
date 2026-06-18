@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Thiago Alexandre Santos Silva.
+  Todos os direitos reservados. Ver COPYRIGHT.txt na raiz do projeto.
+
+  VERSÃO DE DEMONSTRAÇÃO — cadastro, login, contato, SAC e pagamento
+  são SIMULADOS no localStorage do seu navegador. Não há backend,
+  banco de dados ou processamento real.
+
+  É proibida a cópia, modificação, redistribuição ou continuidade
+  deste código sem autorização prévia e expressa do autor.
+
+  Autor: Thiago Alexandre Santos Silva
+-->
+<html lang="pt-BR" data-author="Thiago Alexandre Santos Silva">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="author" content="Thiago Alexandre Santos Silva" />
+  <meta name="copyright" content="© 2026 Thiago Alexandre Santos Silva — Todos os direitos reservados" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Central de atendimento ao cliente — abra um chamado ou acompanhe um existente." />
+  <title>SAC · AK Reis Prime</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <script src="js/demo-banner.js"></script>
+</head>
+<body data-page="sac">
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" data-include="header"></header>
+
+  <main id="main">
+    <section class="page-hero container">
+      <span class="badge gold">Central de ajuda</span>
+      <h1 style="margin-top:var(--sp-3)">Como podemos ajudar?</h1>
+      <p>Abra um chamado, consulte o status de um existente ou veja as perguntas frequentes.</p>
+    </section>
+
+    <section class="container">
+      <div class="sac-grid">
+
+        <!-- Abrir chamado -->
+        <div class="card">
+          <h2>Abrir um chamado</h2>
+          <p class="text-muted" style="margin-bottom:var(--sp-4)">Atendemos em até 24 horas úteis.</p>
+
+          <form id="ticket-form" novalidate>
+            <div class="field">
+              <label for="t-email">E-mail de contato</label>
+              <input id="t-email" class="input" type="email" autocomplete="email" required aria-describedby="t-email-err" />
+              <small class="field-error" id="t-email-err" aria-live="polite"></small>
+            </div>
+
+            <div class="field">
+              <label for="t-categoria">Categoria</label>
+              <select id="t-categoria" class="input">
+                <option value="pedido">Dúvida sobre meu pedido</option>
+                <option value="troca">Troca ou devolução</option>
+                <option value="defeito">Produto com defeito</option>
+                <option value="entrega">Problema na entrega</option>
+                <option value="cobranca">Cobrança / pagamento</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="t-pedido">Número do pedido <span class="text-muted">(opcional)</span></label>
+              <input id="t-pedido" class="input" placeholder="ex.: AK-00012345" />
+            </div>
+
+            <div class="field">
+              <label for="t-descricao">Descreva o que aconteceu</label>
+              <textarea id="t-descricao" class="input" rows="5" required minlength="10" aria-describedby="t-descricao-err"></textarea>
+              <small class="field-error" id="t-descricao-err" aria-live="polite"></small>
+            </div>
+
+            <button id="t-btn" class="btn btn-block" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Abrir chamado</span>
+            </button>
+          </form>
+
+          <div class="ticket-result" id="ticket-result" hidden>
+            Chamado criado: <code id="ticket-id">—</code>
+            <p class="text-muted" style="font-size:.85rem; margin-top:6px">
+              Salve este código. Você pode acompanhar pelo formulário ao lado.
+            </p>
+          </div>
+        </div>
+
+        <!-- Consultar chamado + FAQ -->
+        <div>
+          <div class="card">
+            <h2>Consultar chamado</h2>
+            <p class="text-muted" style="margin-bottom:var(--sp-4)">Tenha em mãos o código fornecido na abertura.</p>
+
+            <form id="lookup-form" style="display:flex; gap:var(--sp-2)">
+              <input id="lookup-id" class="input" placeholder="Ex.: TKT-XXXXXX" required aria-label="Código do chamado" />
+              <button class="btn" id="lookup-btn" type="submit">Consultar</button>
+            </form>
+            <div id="lookup-result" style="margin-top:var(--sp-4)" aria-live="polite"></div>
+          </div>
+
+          <div class="card" style="margin-top:var(--sp-4)">
+            <h2>Perguntas frequentes</h2>
+            <div class="faq-mini" style="margin-top:var(--sp-3)">
+              <details open>
+                <summary>Qual o prazo de entrega?</summary>
+                <p>Entre 2 e 5 dias úteis para capitais; 5 a 10 para demais regiões. Frete grátis acima de R$ 500.</p>
+              </details>
+              <details>
+                <summary>Como faço uma troca?</summary>
+                <p>Você tem 30 dias após o recebimento. Abra um chamado na categoria "Troca ou devolução" com o número do pedido.</p>
+              </details>
+              <details>
+                <summary>Quais formas de pagamento?</summary>
+                <p>Pix (com 5% de desconto) e cartão de crédito em até 10x sem juros. Aceitamos as principais bandeiras.</p>
+              </details>
+              <details>
+                <summary>Como acompanhar meu pedido?</summary>
+                <p>Após o envio, enviamos o código de rastreio por e-mail. Você também pode consultar pela área "Meus pedidos" (em breve).</p>
+              </details>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-include="footer"></footer>
+
+  <script type="module" src="js/partials.js"></script>
+  <script type="module" src="js/sac.js"></script>
+</body>
+</html>

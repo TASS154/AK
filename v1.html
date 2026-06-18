@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AK Reis Prime</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet"><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:#000;color:#fff}
+header{padding:20px;text-align:center;background:#000}
+.hero{padding:80px 20px;text-align:center}
+.hero h1{color:#d4af37}
+.btn{padding:12px 20px;background:#d4af37;color:#000;border:none;border-radius:25px;cursor:pointer;width:100%;margin-top:10px}
+.container{max-width:1000px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#111;padding:20px;border-radius:15px}
+input{width:100%;padding:10px;margin-top:10px;border-radius:5px;border:none}
+.qr{text-align:center;margin-top:10px}
+.success{display:none;background:#0a3;padding:10px;margin-top:10px;border-radius:8px}
+</style></head>
+<body><header>
+<h1>AK Reis Prime</h1>
+</header><section class="hero">
+<h1>Checkout Seguro</h1>
+<p>Pague com Pix ou Cartão</p>
+</section><div class="container">
+<div class="grid"><div class="card">
+<h3>Produto</h3>
+<p>Produto Premium</p>
+<p>R$ 99</p>
+</div><div class="card">
+<h3>Seus Dados</h3>
+<input id="nome" placeholder="Nome">
+<input id="email" placeholder="Email"><h3>Pagamento</h3>
+<button class="btn" onclick="pagarPix()">Pix</button>
+<button class="btn" onclick="pagarCartao()">Cartão</button><div class="qr" id="qr"></div>
+<div class="success" id="ok">Pagamento confirmado ✅</div>
+</div></div>
+</div><script>
+const API_URL = "http://localhost:3000/api";
+
+async function pagarPix(){
+let nome = document.getElementById('nome').value;
+let email = document.getElementById('email').value;
+
+let res = await fetch(API_URL + '/pix',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({nome,email,valor:99})
+});
+
+let data = await res.json();
+
+document.getElementById('qr').innerHTML = `<img src="${data.qr_code}">`;
+
+verificar(data.id);
+}
+
+async function verificar(id){
+let t = setInterval(async()=>{
+let r = await fetch(API_URL + '/status/'+id);
+let d = await r.json();
+if(d.status==='PAID'){
+clearInterval(t);
+document.getElementById('ok').style.display='block';
+}
+},3000);
+}
+
+function pagarCartao(){
+window.open(API_URL + '/cartao');
+}
+</script></body>
+</html>

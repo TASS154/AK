@@ -7,6 +7,7 @@
 import { $, on, isEmail } from './utils.js';
 import { api } from './api.js';
 import { toast } from './toast.js';
+import { getRecaptchaToken } from './recaptcha.js';
 
 const f = {
   form: $('#ticket-form'),
@@ -41,11 +42,13 @@ on(f.form, 'submit', async (e) => {
   f.btn.setAttribute('aria-busy', 'true');
   f.btn.disabled = true;
   try {
+    const recaptchaToken = await getRecaptchaToken('sac_create');
     const res = await api.createTicket({
       email: f.email.value.trim(),
       categoria: f.categoria.value,
       pedido: f.pedido.value.trim(),
       descricao: f.descricao.value.trim(),
+      recaptchaToken,
     });
     const ticket = res.ticket || res;
     f.resultId.textContent = ticket.id;

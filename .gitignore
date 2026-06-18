@@ -1,6 +1,8 @@
 # Env (manter por segurança caso volte um backend)
 .env
 .env.local
+.env.*.local
+!/.env.example
 
 # IDE / OS
 .vscode/
@@ -21,3 +23,5 @@ node_modules/
 
 # Pasta de referência (não deve ir pro deploy)
 EXEMPLO/
+
+.vercel

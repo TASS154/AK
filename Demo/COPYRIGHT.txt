@@ -1,0 +1,33 @@
+================================================================================
+                AVISO DE DIREITOS AUTORAIS E USO DE CÓDIGO
+================================================================================
+
+Todo o conteúdo, incluindo, mas não se limitando a códigos-fonte, scripts,
+estruturas, design, funcionalidades, arquitetura, componentes e demais
+elementos presentes neste website, é protegido por leis de direitos autorais
+e propriedade intelectual.
+
+É estritamente proibida, sem autorização prévia e expressa do autor ou
+titular dos direitos:
+
+  - A cópia, reprodução, distribuição ou redistribuição total ou parcial
+    do código;
+  - A modificação, adaptação, tradução ou criação de obras derivadas;
+  - A engenharia reversa, descompilação ou tentativa de reconstrução do
+    código-fonte;
+  - O uso do código para fins comerciais, educacionais ou pessoais fora
+    do escopo autorizado;
+  - A incorporação em outros projetos, públicos ou privados;
+  - A continuidade, expansão ou reutilização de qualquer parte do sistema
+    sem permissão formal.
+
+Qualquer uso não autorizado será considerado violação de direitos autorais
+e estará sujeito às medidas civis, administrativas e/ou criminais cabíveis,
+conforme a legislação vigente.
+
+Todos os direitos são reservados ao autor.
+
+--------------------------------------------------------------------------------
+Autor: Thiago Alexandre Santos Silva
+© 2026 — Todos os direitos reservados.
+--------------------------------------------------------------------------------

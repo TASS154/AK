@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Thiago Alexandre Santos Silva.
+  Todos os direitos reservados. Ver COPYRIGHT.txt na raiz do projeto.
+
+  VERSÃO DE DEMONSTRAÇÃO — cadastro, login, contato, SAC e pagamento
+  são SIMULADOS no localStorage do seu navegador. Não há backend,
+  banco de dados ou processamento real.
+
+  É proibida a cópia, modificação, redistribuição ou continuidade
+  deste código sem autorização prévia e expressa do autor.
+
+  Autor: Thiago Alexandre Santos Silva
+-->
+<html lang="pt-BR" data-author="Thiago Alexandre Santos Silva">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="author" content="Thiago Alexandre Santos Silva" />
+  <meta name="copyright" content="© 2026 Thiago Alexandre Santos Silva — Todos os direitos reservados" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Fale com a AK Reis Prime. Atendimento via e-mail, telefone e WhatsApp." />
+  <title>Contato · AK Reis Prime</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <script src="js/demo-banner.js"></script>
+</head>
+<body data-page="contato">
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" data-include="header"></header>
+
+  <main id="main">
+    <section class="page-hero container">
+      <span class="badge gold">Fale conosco</span>
+      <h1 style="margin-top:var(--sp-3)">Estamos por aqui</h1>
+      <p>Tire dúvidas, envie sugestões ou solicite uma curadoria personalizada.</p>
+    </section>
+
+    <section class="container">
+      <div class="contact-grid">
+        <div class="card">
+          <h2>Envie uma mensagem</h2>
+          <p class="text-muted" style="margin-bottom:var(--sp-4)">Responderemos em até 24 horas úteis.</p>
+
+          <form id="contact-form" novalidate>
+            <div class="field">
+              <label for="ct-nome">Nome</label>
+              <input id="ct-nome" class="input" autocomplete="name" required aria-describedby="ct-nome-err" />
+              <small class="field-error" id="ct-nome-err" aria-live="polite"></small>
+            </div>
+            <div class="field">
+              <label for="ct-email">E-mail</label>
+              <input id="ct-email" class="input" type="email" autocomplete="email" required aria-describedby="ct-email-err" />
+              <small class="field-error" id="ct-email-err" aria-live="polite"></small>
+            </div>
+            <div class="field">
+              <label for="ct-assunto">Assunto</label>
+              <select id="ct-assunto" class="input">
+                <option value="duvida">Dúvida sobre produto</option>
+                <option value="orcamento">Orçamento / encomenda</option>
+                <option value="parceria">Parceria</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ct-mensagem">Mensagem</label>
+              <textarea id="ct-mensagem" class="input" rows="5" required minlength="10" aria-describedby="ct-mensagem-err"></textarea>
+              <small class="field-error" id="ct-mensagem-err" aria-live="polite"></small>
+            </div>
+
+            <button id="ct-btn" class="btn btn-block" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Enviar mensagem</span>
+            </button>
+          </form>
+        </div>
+
+        <aside class="contact-info">
+          <div class="item">
+            <div class="ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 4h16v16H4z"/><path d="m4 4 8 8 8-8"/>
+              </svg>
+            </div>
+            <div>
+              <strong>E-mail</strong>
+              <small>contato@akreis.com.br</small>
+              <small>resposta em até 24h úteis</small>
+            </div>
+          </div>
+          <div class="item">
+            <div class="ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 5c0 9 7 16 16 16l2-4-4-2-2 2c-3-1-5-3-6-6l2-2-2-4-4 0Z"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Telefone</strong>
+              <small>(11) 4002-8922</small>
+              <small>seg-sex, 9h às 18h</small>
+            </div>
+          </div>
+          <div class="item">
+            <div class="ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2C7 2 3 6 3 11c0 2 .6 3.8 1.7 5.4L3 22l5.7-1.5C10.2 21.4 11.1 21.6 12 21.6c5 0 9-4 9-9.6S17 2 12 2Z"/>
+              </svg>
+            </div>
+            <div>
+              <strong>WhatsApp</strong>
+              <small>+55 11 99999-9999</small>
+              <small>atendimento prioritário</small>
+            </div>
+          </div>
+          <div class="item">
+            <div class="ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Endereço</strong>
+              <small>Av. Paulista, 1.000 — Sala 2.501</small>
+              <small>São Paulo · SP</small>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-include="footer"></footer>
+
+  <script type="module" src="js/partials.js"></script>
+  <script type="module" src="js/contato.js"></script>
+</body>
+</html>

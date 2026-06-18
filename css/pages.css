@@ -135,3 +135,126 @@
   color: #b7f0d4;
 }
 .ticket-result code { color: #fff; font-weight: 700; }
+
+/* =========================================================
+   Minha conta — perfil + pedidos
+   ========================================================= */
+.account-grid {
+  display: grid;
+  gap: var(--sp-5);
+  grid-template-columns: 360px 1fr;
+  margin: var(--sp-5) 0;
+}
+@media (max-width: 900px) {
+  .account-grid { grid-template-columns: 1fr; }
+}
+
+.profile-line { margin: var(--sp-2) 0; }
+.profile-actions {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+.hr-soft {
+  border: 0;
+  border-top: 1px dashed var(--border);
+  margin: var(--sp-4) 0;
+}
+
+.order-item {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.order-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.order-head code.inline { margin-left: 6px; }
+.order-lines {
+  list-style: none; padding: 0;
+  margin: var(--sp-3) 0;
+  font-size: .92rem;
+}
+.order-lines li { padding: 2px 0; }
+.order-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px dashed var(--border);
+  padding-top: var(--sp-2);
+}
+
+/* =========================================================
+   Admin — listagem de pedidos
+   ========================================================= */
+.admin-toolbar {
+  display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap;
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+.admin-table th, .admin-table td {
+  text-align: left;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.admin-table th {
+  background: var(--bg-2);
+  color: var(--brand-gold);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: .72rem;
+  letter-spacing: .5px;
+}
+.admin-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.admin-actions .btn-compact { padding: 4px 8px; font-size: .8rem; }
+
+/* =========================================================
+   Páginas legais (privacidade / termos)
+   ========================================================= */
+.legal-body {
+  max-width: 80ch;
+  margin: 0 auto var(--sp-7);
+  font-size: .96rem;
+  line-height: 1.75;
+}
+.legal-body h2 {
+  margin-top: var(--sp-5);
+  font-size: 1.2rem;
+  color: var(--brand-gold);
+  letter-spacing: .3px;
+}
+.legal-body ul { padding-left: 1.4em; }
+.legal-body li { margin: 4px 0; }
+
+/* =========================================================
+   Banner de cookies (LGPD)
+   ========================================================= */
+.cookie-banner {
+  position: fixed;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  z-index: 1000;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(0,0,0,.6);
+  transform: translateY(20px);
+  opacity: 0;
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+.cookie-banner.is-shown { opacity: 1; transform: translateY(0); }
+.cookie-banner p { margin: 0; flex: 1 1 60ch; font-size: .9rem; }
+.cookie-banner a { color: var(--brand-gold); }
+.cookie-banner-actions { display: flex; gap: var(--sp-2); }

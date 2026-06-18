@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /minha-conta
+Disallow: /api/
+
+Sitemap: https://akreis-prime.vercel.app/sitemap.xml

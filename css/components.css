@@ -268,3 +268,19 @@ code.inline {
   border-radius: 4px;
   color: #f3e7c3;
 }
+
+/* Botão "link" — aparência de link, semântica de botão */
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--brand-gold);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover  { color: var(--brand-gold-soft); }
+.link-btn:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; border-radius: 2px; }
+.link-btn[aria-busy="true"] { opacity: .6; pointer-events: none; }
+

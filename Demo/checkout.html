@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Thiago Alexandre Santos Silva.
+  Todos os direitos reservados. Ver COPYRIGHT.txt na raiz do projeto.
+
+  VERSÃO DE DEMONSTRAÇÃO — cadastro, login, contato, SAC e pagamento
+  são SIMULADOS no localStorage do seu navegador. Não há backend,
+  banco de dados ou processamento real.
+
+  É proibida a cópia, modificação, redistribuição ou continuidade
+  deste código sem autorização prévia e expressa do autor.
+
+  Autor: Thiago Alexandre Santos Silva
+-->
+<html lang="pt-BR" data-author="Thiago Alexandre Santos Silva">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="author" content="Thiago Alexandre Santos Silva" />
+  <meta name="copyright" content="© 2026 Thiago Alexandre Santos Silva — Todos os direitos reservados" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Checkout seguro AK Reis Prime — pague com Pix ou cartão de crédito." />
+  <title>Checkout · AK Reis Prime</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/checkout.css" />
+  <script src="js/demo-banner.js"></script>
+</head>
+<body data-page="checkout">
+  <a class="visually-hidden" href="#main">Pular para o conteúdo</a>
+  <header class="site-header" data-include="header"></header>
+
+  <main id="main">
+    <section class="hero container">
+      <h1>Checkout Seguro</h1>
+      <p>Pague com <strong>Pix</strong> ou <strong>cartão</strong>. Confirmação em tempo real.</p>
+      <div class="trust-strip" aria-hidden="true">
+        <span class="badge gold">SSL/TLS</span>
+        <span class="badge">PCI-DSS via gateway</span>
+        <span class="badge">LGPD</span>
+        <span class="badge">3-D Secure</span>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="checkout-grid">
+
+        <!-- Resumo do pedido (carrinho) -->
+        <aside class="card" aria-labelledby="resumo-h">
+          <div class="card-title"><h2 id="resumo-h">Resumo do pedido</h2></div>
+
+          <div id="cart-items" aria-live="polite">
+            <div class="empty">Seu carrinho está vazio.</div>
+          </div>
+
+          <div class="summary-row">
+            <span class="label">Subtotal</span>
+            <span class="value" id="subtotal">R$ 0,00</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Frete</span>
+            <span class="value text-muted">Grátis</span>
+          </div>
+
+          <div class="total">
+            <span>Total</span>
+            <span class="price" id="total-price">R$ 0,00</span>
+          </div>
+
+          <a class="btn btn-secondary btn-block" href="./catalogo.html" style="margin-top:var(--sp-3)">
+            <span class="btn-label">Continuar comprando</span>
+          </a>
+
+          <div class="alert info" style="margin-top:var(--sp-4)">
+            Seus dados são processados via gateway certificado.
+            Nenhum dado sensível é armazenado neste navegador.
+          </div>
+        </aside>
+
+        <!-- Pagamento -->
+        <section class="card" aria-labelledby="pagamento-h" id="payment-card">
+          <div class="card-title"><h2 id="pagamento-h">Seus dados</h2></div>
+
+          <form id="buyer-form" novalidate>
+            <div class="field">
+              <label for="nome">Nome completo</label>
+              <input id="nome" class="input" type="text" autocomplete="name" required aria-describedby="nome-err" />
+              <small class="field-error" id="nome-err" aria-live="polite"></small>
+            </div>
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input id="email" class="input" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-err" />
+              <small class="field-error" id="email-err" aria-live="polite"></small>
+            </div>
+          </form>
+
+          <h3 style="margin-top:var(--sp-3)">Forma de pagamento</h3>
+          <div class="tabs" role="tablist" aria-label="Formas de pagamento">
+            <button id="tab-pix"  class="tab" role="tab" aria-selected="true"  aria-controls="pix-area">Pix</button>
+            <button id="tab-card" class="tab" role="tab" aria-selected="false" aria-controls="card-area">Cartão</button>
+          </div>
+
+          <div id="pix-area" class="pix-area is-active" role="tabpanel" aria-labelledby="tab-pix">
+            <p>Gere um QR Code e finalize em segundos no app do seu banco.</p>
+            <button id="pix-btn" type="button" class="btn btn-block" style="margin-top:var(--sp-3)" disabled>
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Gerar QR Code Pix</span>
+            </button>
+            <div class="qr-wrap" id="pix-qr" aria-live="polite"></div>
+            <div class="pix-code" hidden>
+              <input id="pix-code" class="input" readonly aria-label="Código Pix copia e cola" />
+              <button id="pix-copy" type="button" class="copy-btn">Copiar</button>
+            </div>
+            <div class="countdown" id="pix-countdown" aria-live="polite"></div>
+          </div>
+
+          <div id="card-area" class="card-fields" role="tabpanel" aria-labelledby="tab-card">
+            <form id="card-form" novalidate>
+              <div class="field">
+                <label for="card-number">Número do cartão</label>
+                <input id="card-number" class="input" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23" aria-describedby="card-number-err" />
+                <small class="field-error" id="card-number-err" aria-live="polite"></small>
+              </div>
+              <div class="field">
+                <label for="card-name">Nome impresso</label>
+                <input id="card-name" class="input" autocomplete="cc-name" placeholder="Como aparece no cartão" aria-describedby="card-name-err" />
+                <small class="field-error" id="card-name-err" aria-live="polite"></small>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="card-expiry">Validade</label>
+                  <input id="card-expiry" class="input" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5" aria-describedby="card-expiry-err" />
+                  <small class="field-error" id="card-expiry-err" aria-live="polite"></small>
+                </div>
+                <div class="field">
+                  <label for="card-cvc">CVC</label>
+                  <input id="card-cvc" class="input" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" aria-describedby="card-cvc-err" />
+                  <small class="field-error" id="card-cvc-err" aria-live="polite"></small>
+                </div>
+              </div>
+              <button id="card-btn" type="submit" class="btn btn-block" style="margin-top:var(--sp-3)" disabled>
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="btn-label">Pagar com cartão</span>
+              </button>
+            </form>
+          </div>
+
+          <div id="status-panel" class="status-panel" aria-live="polite">
+            <div class="status-line">
+              <span class="pulse" aria-hidden="true"></span>
+              <span id="status-msg">Aguardando pagamento…</span>
+            </div>
+          </div>
+
+          <div id="success-alert" class="alert success" role="status" hidden style="margin-top:var(--sp-4)">
+            <strong>Pagamento confirmado!</strong>
+            <span>Você receberá a confirmação por e-mail em instantes.</span>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-include="footer"></footer>
+
+  <script type="module" src="js/partials.js"></script>
+  <script type="module" src="js/checkout.js"></script>
+</body>
+</html>
